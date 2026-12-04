@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1794776947782,
+  "timestamp": 1796394630982,
   "index": "/svg-path-editor/index.html",
   "assetGroups": [
     {
@@ -15,7 +15,7 @@
         "/svg-path-editor/index.html",
         "/svg-path-editor/main-L2PW4AY2.js",
         "/svg-path-editor/manifest.webmanifest",
-        "/svg-path-editor/styles-LAZMWU6T.css"
+        "/svg-path-editor/styles-BKEKAM7J.css"
       ],
       "patterns": []
     },
@@ -68,10 +68,10 @@
     "/svg-path-editor/assets/zoom_in.svg": "bf3ac558a23c8e5de36d2526618eac96e867af4a",
     "/svg-path-editor/assets/zoom_out.svg": "2e7c0be5fb00f1468a89685dc13139a63d34588d",
     "/svg-path-editor/favicon.ico": "5e89bcef8dcf5abfb8442b0a182fbe76dfbf61a9",
-    "/svg-path-editor/index.html": "1956930079ffdcda114395fbbd124906bd43d467",
+    "/svg-path-editor/index.html": "fd8f96c82b2d21e19a5c0dc97b610e92795728d0",
     "/svg-path-editor/main-L2PW4AY2.js": "455bcf421a12627a51148686542d6e33736b7d4b",
     "/svg-path-editor/manifest.webmanifest": "80b98f13afc36553e06626b0f03032fcaac82c58",
-    "/svg-path-editor/styles-LAZMWU6T.css": "8c8d15435c732871e5bc585051d55b7678ed2056"
+    "/svg-path-editor/styles-BKEKAM7J.css": "f2711df85af82aa5e4f9b2e0ce56b5cb2d1fb473"
   },
   "navigationUrls": [
     {
