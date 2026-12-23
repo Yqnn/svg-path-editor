@@ -1,0 +1,50 @@
+<h1 mat-dialog-title>Grid settings</h1>
+<div mat-dialog-content class="grid-settings-content">
+  <div class="section">
+  <mat-checkbox [ngModel]="cfg.showTicks" (ngModelChange)="setShowTicks($event)">
+    Displays numeric labels along the primary grid lines
+  </mat-checkbox>
+  </div>
+  <div  class="section">
+  <mat-checkbox [ngModel]="cfg.gridPrimaryAuto" (ngModelChange)="setPrimaryAuto($event)">
+    Automatically adapt the primary grid spacing to the zoom level
+  </mat-checkbox>
+  <mat-form-field class="step-field" subscriptSizing="dynamic">
+    <mat-label>Primary grid fixed spacing</mat-label>
+    <input
+      matInput
+      appFormatter
+      formatterType="positive-float"
+      [numberValue]="cfg.gridPrimarySpacing"
+      (numberValueChange)="setPrimarySpacing($event)"
+      [disabled]="cfg.gridPrimaryAuto"
+    />
+  </mat-form-field>
+
+  </div>
+  <div  class="section">
+  <div class="grid-row">
+    <mat-checkbox
+      [ngModel]="cfg.gridSecondaryEnabled"
+      (ngModelChange)="setSecondaryEnabled($event)"
+    >
+      Show secondary grid
+    </mat-checkbox>
+  </div>
+  <mat-form-field class="step-field" subscriptSizing="dynamic">
+    <mat-label>Secondary grid subdivisions </mat-label>
+    <input
+      matInput
+      appFormatter
+      formatterType="positive-integer"
+      [numberValue]="cfg.gridSecondarySubdivisions"
+      (numberValueChange)="setSecondarySubdivisions($event)"
+      [disabled]="!cfg.gridSecondaryEnabled"
+    />
+  </mat-form-field>
+  </div>
+</div>
+<div mat-dialog-actions align="end">
+  <button mat-raised-button color="primary" (click)="resetDefaults()">Reset to defaults</button>
+  <button mat-raised-button color="accent" (click)="close()">Done</button>
+</div>

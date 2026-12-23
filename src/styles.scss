@@ -49,9 +49,8 @@ textarea.app-input {
   border-width: 0 0 1px 0;
   border-color: #c8c8c8;
   border-radius: 2px 2px 0 0;
-  transition:
-    border-width 100ms,
-    padding-bottom 100ms;
+  box-shadow: inset 0 -1px 0 0 transparent;
+  transition: box-shadow 100ms;
 }
 textarea.app-input,
 input.app-input {
@@ -61,21 +60,16 @@ input.app-input {
 input.app-input {
   height: 20px;
 }
-input.app-input:focus,
-textarea.app-input:focus,
-input.app-input:hover,
-textarea.app-input:hover {
-  border-width: 0 0 2px 0;
-  padding-bottom: 0;
-}
 input.app-input:hover,
 textarea.app-input:hover {
   border-color: white;
+  box-shadow: inset 0 -1px 0 0 white;
 }
 input.app-input:focus,
 textarea.app-input:focus {
   outline: none;
   border-color: #2196f3;
+  box-shadow: inset 0 -1px 0 0 #2196f3;
 }
 
 /* app */
@@ -115,7 +109,7 @@ button.mat-mini-fab .mat-button-wrapper {
     margin-top: 1px;
     margin-bottom: 1px;
   }
-  > button.mat-flat-button {
+  button.mat-flat-button {
     margin: 2px !important;
   }
   .small-checkbox label.mat-checkbox-layout {
@@ -184,8 +178,10 @@ button.mat-mdc-icon-button.more-button {
   &.disabled {
     opacity: 0.5;
   }
-  &.disabled > input {
+  &.disabled > input,
+  &.disabled > textarea {
     border-color: transparent;
+    box-shadow: none;
   }
   &:focus-within > label {
     color: #2196f3;

@@ -37,6 +37,7 @@ import { Share } from './share/share';
 import { Import } from './import/import';
 import { MatSlider, MatSliderThumb } from '@angular/material/slider';
 import { kDefaultPath } from './constants/default-path.const';
+import { GridSettings } from './grid-settings/grid-settings';
 
 @Component({
   selector: 'app-root',
@@ -69,6 +70,7 @@ import { kDefaultPath } from './constants/default-path.const';
     MatMenuItem,
     MatSlider,
     MatSliderThumb,
+    GridSettings,
   ],
 })
 export class App {
@@ -602,6 +604,10 @@ export class App {
   toggleLeftPanel(): void {
     this.hasToggledLeftPanel = true;
     this.isLeftPanelOpened = !this.isLeftPanelOpened;
+  }
+
+  onGridSettingsChange(): void {
+    this.cd.markForCheck();
   }
 
   deleteImage(image: Image): void {
