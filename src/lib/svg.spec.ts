@@ -42,4 +42,13 @@ describe('SvgPath', () => {
       `A1 1 0 00-6-2.1.1 1 0 00-7-3z`;
     expect(new SvgPath(path).asString(3, true)).toEqual(minifiedPath);
   });
+
+  it('should rotate horizontal and vertical lines by 180 degrees around a point', () => {
+    expect(new SvgPath('M 1 2 H 5 V 10 Z').rotate(3, 4, 180).asString()).toEqual(
+      'M 5 6 H 1 V -2 Z',
+    );
+    expect(new SvgPath('m 1 2 h 4 v 8 z').rotate(3, 4, 180).asString()).toEqual(
+      'm 5 6 h -4 v -8 z',
+    );
+  });
 });

@@ -437,7 +437,8 @@ class HorizontalLineTo extends SvgItem {
   static readonly key = 'H';
   public override rotate(ox: number, oy: number, angle: number, force = false) {
     if (angle == 180) {
-      this.values[0] = -this.values[0];
+      const x = this.relative && !force ? 0 : ox;
+      this.values[0] = 2 * x - this.values[0];
     }
   }
   protected override refreshAbsolutePoints(origin: Point, previous: SvgItem | null) {
@@ -460,7 +461,8 @@ class VerticalLineTo extends SvgItem {
   static readonly key = 'V';
   public override rotate(ox: number, oy: number, angle: number, force = false) {
     if (angle == 180) {
-      this.values[0] = -this.values[0];
+      const y = this.relative && !force ? 0 : oy;
+      this.values[0] = 2 * y - this.values[0];
     }
   }
   public override translate(x: number, y: number, force = false) {
