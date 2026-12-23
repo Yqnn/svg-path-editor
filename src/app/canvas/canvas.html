@@ -1,5 +1,5 @@
 @if (strokeWidth()) {
-  @for (x of xGrid; track trackByIndex($index, x)) {
+  @for (x of xGridSecondary; track trackByIndex($index, x)) {
     <svg:rect
       class="grid"
       [attr.x]="x - 0.5 * strokeWidth()"
@@ -8,7 +8,7 @@
       [attr.height]="viewPortHeight()"
     />
   }
-  @for (y of yGrid; track trackByIndex($index, y)) {
+  @for (y of yGridSecondary; track trackByIndex($index, y)) {
     <svg:rect
       class="grid"
       [attr.x]="viewPortX()"
@@ -17,7 +17,7 @@
       [attr.height]="strokeWidth()"
     />
   }
-  @for (x of xGridSecondary; track trackByIndex($index, x)) {
+  @for (x of xGridPrimary; track trackByIndex($index, x)) {
     <svg:rect
       class="grid tick"
       [attr.x]="x - 0.5 * strokeWidth()"
@@ -27,7 +27,7 @@
       [attr.stroke-width]="strokeWidth()"
     />
   }
-  @for (y of yGridSecondary; track trackByIndex($index, y)) {
+  @for (y of yGridPrimary; track trackByIndex($index, y)) {
     <svg:rect
       class="grid tick"
       [attr.x]="viewPortX()"
@@ -38,23 +38,21 @@
     />
   }
   <svg:rect
-    class="grid"
-    [ngClass]="{ tick: showTicks() }"
+    class="grid tick"
     [attr.x]="viewPortX()"
     [attr.y]="-2 * strokeWidth()"
     [attr.width]="viewPortWidth()"
     [attr.height]="4 * strokeWidth()"
   />
   <svg:rect
-    class="grid"
-    [ngClass]="{ tick: showTicks() }"
+    class="grid tick"
     [attr.x]="-2 * strokeWidth()"
     [attr.y]="viewPortY()"
     [attr.width]="4 * strokeWidth()"
     [attr.height]="viewPortHeight()"
   />
   @if (!preview() && showTicks()) {
-    @for (y of yGridSecondary; track trackByIndex($index, y)) {
+    @for (y of yGridPrimary; track trackByIndex($index, y)) {
       <svg:text
         class="tick"
         [attr.x]="-4 * strokeWidth()"
@@ -64,7 +62,7 @@
         {{ y }}
       </svg:text>
     }
-    @for (x of xGridSecondary; track trackByIndex($index, x)) {
+    @for (x of xGridPrimary; track trackByIndex($index, x)) {
       @if (x !== 0) {
         <svg:text
           class="tick"

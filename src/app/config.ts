@@ -26,6 +26,14 @@ function save() {
   };
 }
 
+export const DEFAULT_GRID_SETTINGS = {
+  showTicks: true,
+  gridPrimaryAuto: true,
+  gridPrimarySpacing: 5,
+  gridSecondaryEnabled: true,
+  gridSecondarySubdivisions: 5,
+};
+
 @Injectable({
   providedIn: 'root',
 })
@@ -37,7 +45,11 @@ export class Config {
   @save() viewPortLocked = false;
   @save() filled = true;
   @save() preview = false;
-  @save() showTicks = false;
+  @save() showTicks = DEFAULT_GRID_SETTINGS.showTicks;
+  @save() gridPrimaryAuto = DEFAULT_GRID_SETTINGS.gridPrimaryAuto;
+  @save() gridPrimarySpacing = DEFAULT_GRID_SETTINGS.gridPrimarySpacing;
+  @save() gridSecondaryEnabled = DEFAULT_GRID_SETTINGS.gridSecondaryEnabled;
+  @save() gridSecondarySubdivisions = DEFAULT_GRID_SETTINGS.gridSecondarySubdivisions;
   @save() minifyOutput = false;
   @save() snapToGrid = true;
   @save() decimalPrecision = 3;

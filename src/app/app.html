@@ -126,6 +126,9 @@
                 <mat-icon>lock</mat-icon>
               }
             </button>
+            <app-grid-settings
+              (changed)="onGridSettingsChange()"
+            ></app-grid-settings>
           </div>
           <div class="row">
             <mat-checkbox [(ngModel)]="cfg.snapToGrid" style="flex: 1">Snap to Grid</mat-checkbox>
@@ -151,9 +154,6 @@
           <div class="row">
             <mat-checkbox [(ngModel)]="cfg.filled" style="flex: 1">Fill</mat-checkbox>
             <mat-checkbox [(ngModel)]="cfg.preview" style="flex: 1">Preview</mat-checkbox>
-          </div>
-          <div class="row">
-            <mat-checkbox [(ngModel)]="cfg.showTicks" style="flex: 1">Show Ticks</mat-checkbox>
             <mat-checkbox
               [ngModel]="cfg.minifyOutput"
               (ngModelChange)="cfg.minifyOutput = $event; afterModelChange()"
@@ -596,6 +596,10 @@
       [preview]="cfg.preview"
       [filled]="cfg.filled"
       [showTicks]="cfg.showTicks"
+      [gridPrimaryAuto]="cfg.gridPrimaryAuto"
+      [gridPrimarySpacing]="cfg.gridPrimarySpacing"
+      [gridSecondaryEnabled]="cfg.gridSecondaryEnabled"
+      [gridSecondarySubdivisions]="cfg.gridSecondarySubdivisions"
       (afterModelChange)="afterModelChange()"
       (dragging)="setIsDragging($event)"
       (canvasWidthChange)="canvasWidth = $event || canvasWidth"

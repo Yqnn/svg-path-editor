@@ -19,6 +19,7 @@ import { buffer, map, throttleTime } from 'rxjs/operators';
 import { Image } from '../image';
 import { Point, SvgPath, SvgControlPoint, SvgItem, SvgPoint } from '../../lib/svg';
 import { NgClass, NgStyle } from '@angular/common';
+import { computeGrid } from './grid';
 
 @Component({
   selector: '[app-canvas]',
@@ -50,7 +51,11 @@ export class Canvas implements OnInit, OnChanges {
   readonly strokeWidth = input(1);
   readonly preview = input(false);
   readonly filled = input(false);
-  readonly showTicks = input(false);
+  readonly showTicks = input(true);
+  readonly gridPrimaryAuto = input(true);
+  readonly gridPrimarySpacing = input(5);
+  readonly gridSecondaryEnabled = input(true);
+  readonly gridSecondarySubdivisions = input(5);
   readonly draggedIsNew = input(false);
   readonly images = input<Image[]>([]);
   // Safari does not repaint an existing SVG <image> when preserveAspectRatio
@@ -82,11 +87,10 @@ export class Canvas implements OnInit, OnChanges {
   dragWithoutClick = true;
   draggedImage: Image | null = null;
   draggedImageType = 0;
-  xGrid: number[] = [];
-  yGrid: number[] = [];
+  xGridPrimary: number[] = [];
+  yGridPrimary: number[] = [];
   xGridSecondary: number[] = [];
   yGridSecondary: number[] = [];
-  gridLabelStep = 1;
 
   // Utility functions
   min = Math.min;
@@ -99,7 +103,11 @@ export class Canvas implements OnInit, OnChanges {
       changes['viewPortY'] ||
       changes['viewPortWidth'] ||
       changes['viewPortHeight'] ||
-      changes['showTicks']
+      changes['showTicks'] ||
+      changes['gridPrimaryAuto'] ||
+      changes['gridPrimarySpacing'] ||
+      changes['gridSecondaryEnabled'] ||
+      changes['gridSecondarySubdivisions']
     ) {
       this.refreshGrid();
     }
@@ -199,46 +207,22 @@ export class Canvas implements OnInit, OnChanges {
     });
   }
 
-  round(value: number): number {
-    return Math.round(value * 1e10) / 1e10;
-  }
-
-  isEvenTick(value: number): boolean {
-    return Number.isInteger(this.round(value / this.gridLabelStep));
-  }
-
   refreshGrid() {
-    const minPx = 10;
-    const raw = this.canvasWidth() > 0 ? (minPx * this.viewPortWidth()) / this.canvasWidth() : 1;
-    const e = Math.ceil(Math.log10(Math.max(raw, 1e-10)));
-
-    let step = Math.pow(10, Math.max(e, -4));
-    if (!this.showTicks()) {
-      step = Math.max(step, 1);
-    }
-    const xStart = Math.floor(this.viewPortX() / step) * step;
-    const xCount = Math.ceil(this.viewPortWidth() / step) + 2;
-    this.xGrid = Array.from({ length: xCount }, (_, i) => this.round(xStart + i * step));
-    const yStart = Math.floor(this.viewPortY() / step) * step;
-    const yCount = Math.ceil(this.viewPortHeight() / step) + 2;
-    this.yGrid = Array.from({ length: yCount }, (_, i) => this.round(yStart + i * step));
-
-    if (this.showTicks()) {
-      const secStep = (step < 1 ? 10 : 5) * step;
-      const xSecStart = Math.floor(this.viewPortX() / secStep) * secStep;
-      const xSecCount = Math.ceil(this.viewPortWidth() / secStep) + 2;
-      this.xGridSecondary = Array.from({ length: xSecCount }, (_, i) =>
-        this.round(xSecStart + i * secStep),
-      );
-      const ySecStart = Math.floor(this.viewPortY() / secStep) * secStep;
-      const ySecCount = Math.ceil(this.viewPortHeight() / secStep) + 2;
-      this.yGridSecondary = Array.from({ length: ySecCount }, (_, i) =>
-        this.round(ySecStart + i * secStep),
-      );
-    } else {
-      this.xGridSecondary = [];
-      this.yGridSecondary = [];
-    }
+    const grid = computeGrid({
+      viewPortX: this.viewPortX(),
+      viewPortY: this.viewPortY(),
+      viewPortWidth: this.viewPortWidth(),
+      viewPortHeight: this.viewPortHeight(),
+      canvasWidth: this.canvasWidth(),
+      primaryAuto: this.gridPrimaryAuto(),
+      primarySpacing: this.gridPrimarySpacing(),
+      secondaryEnabled: this.gridSecondaryEnabled(),
+      secondarySubdivisions: this.gridSecondarySubdivisions(),
+    });
+    this.xGridPrimary = grid.xGridPrimary;
+    this.yGridPrimary = grid.yGridPrimary;
+    this.xGridSecondary = grid.xGridSecondary;
+    this.yGridSecondary = grid.yGridSecondary;
   }
 
   eventToLocation(event: MouseEvent | TouchEvent, idx = 0): { x: number; y: number } {
