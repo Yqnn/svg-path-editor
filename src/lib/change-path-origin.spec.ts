@@ -48,6 +48,22 @@ describe('changePathOrigin', () => {
     ]);
   });
 
+  it('should keep the position of a relative initial moveTo', () => {
+    validate([
+      {
+        input: 'm 2 2 h 4 v 4',
+        output: 'M 6 2 v 4 m -4 -4 h 4',
+        newOriginIdx: 2,
+      },
+      {
+        input: 'M 0 0 h 10 m 10 0 h 10 v 10 m 5 5 h 1',
+        output: 'M 0 0 h 10 M 30 0 v 10 m -10 -10 h 10 m 5 15 h 1',
+        newOriginIdx: 4,
+        subpath: true,
+      },
+    ]);
+  });
+
   it('should do nothing if new origin is out of bound or 0', () => {
     const path = 'M 2 2 L 6 2 L 2 6';
     validate([
