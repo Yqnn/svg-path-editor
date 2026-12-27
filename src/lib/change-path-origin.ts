@@ -42,6 +42,12 @@ export const changePathOrigin = (svg: SvgPath, newOriginIndex: number, subpath?:
   const firstItem = subPath[0];
   const lastItem = subPath[l - 1];
 
+  // The initial M will follow another item, so it must keep its absolute position
+  const isFirstRelative = firstItem.relative;
+  if (isFirstRelative) {
+    firstItem.setRelative(false);
+  }
+
   for (let i = 0; i < l; ++i) {
     if (i === 0) {
       const newOrigin = newLastItem.targetLocation();
@@ -67,6 +73,9 @@ export const changePathOrigin = (svg: SvgPath, newOriginIndex: number, subpath?:
 
   svg.path = [...svg.path.slice(0, start), ...outputPath, ...svg.path.slice(end)];
   svg.refreshAbsolutePositions();
+  if (isFirstRelative) {
+    firstItem.setRelative(true);
+  }
   if (isBeforeRelative) {
     svg.path[start + outputPath.length].setRelative(true);
   }
