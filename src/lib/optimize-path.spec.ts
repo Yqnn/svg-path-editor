@@ -55,6 +55,28 @@ describe('optimizePath', () => {
     );
   });
 
+  it('should keep an empty line that resets the control point of a shorthand', () => {
+    const optimize = (path: string) => {
+      const svg = new SvgPath(path);
+      optimizePath(svg, { removeUselessCommands: true });
+      return svg.asString();
+    };
+    // Without the line, S and T would mirror the control point of the previous curve
+    for (const path of [
+      'M 0 0 C 0 4 4 4 4 0 h 0 S 8 4 8 0',
+      'M 0 0 S 4 4 4 0 L 4 0 s 4 4 4 0',
+      'M 0 0 Q 2 4 4 0 v 0 T 8 0',
+      'M 0 0 Q 2 4 4 0 T 8 0 l 0 0 t 4 0',
+    ]) {
+      expect(optimize(path)).toBe(path);
+    }
+    // One line is enough
+    expect(optimize('M 0 0 Q 2 4 4 0 h 0 v 0 T 8 0')).toBe('M 0 0 Q 2 4 4 0 v 0 T 8 0');
+    // The control point isn't mirrored here
+    expect(optimize('M 0 0 Q 2 4 4 0 h 0 S 8 4 8 0')).toBe('M 0 0 Q 2 4 4 0 S 8 4 8 0');
+    expect(optimize('M 0 0 L 4 0 h 0 T 8 0')).toBe('M 0 0 L 4 0 T 8 0');
+  });
+
   it('should use shorthands', () => {
     const svg = new SvgPath(testSvg);
     optimizePath(svg, {

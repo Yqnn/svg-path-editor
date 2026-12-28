@@ -25,6 +25,19 @@ const optimizeRelativeAbsolute = (svg: SvgPath) => {
   }
 };
 
+// Whether `next` is a shorthand that mirrors the control point of `previous`
+const isMirroring = (previous: SvgItem, next?: SvgItem) => {
+  const type = previous.getType(true);
+  switch (next?.getType(true)) {
+    case 'S':
+      return type === 'C' || type === 'S';
+    case 'T':
+      return type === 'Q' || type === 'T';
+    default:
+      return false;
+  }
+};
+
 export const optimizePath = (
   svg: SvgPath,
   {
@@ -80,7 +93,12 @@ export const optimizePath = (
       }
       if (c1type === 'L' || c1type === 'V' || c1type === 'H') {
         const tg = c1.targetLocation();
-        if (tg.x === c1.previousPoint.x && tg.y === c1.previousPoint.y) {
+        if (
+          tg.x === c1.previousPoint.x &&
+          tg.y === c1.previousPoint.y &&
+          // Without this empty line, the next shorthand would get another control point
+          !isMirroring(c0, path[i + 1])
+        ) {
           path.splice(i, 1);
           i--;
           continue;
