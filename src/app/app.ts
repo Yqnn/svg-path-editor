@@ -200,6 +200,18 @@ export class App {
           this.insert(key, this.focusedItem, true);
           $event.preventDefault();
         }
+      } else if (
+        $event.key === KEYBOARD.KEYS.ENTER &&
+        !$event.metaKey &&
+        !$event.ctrlKey &&
+        !$event.altKey &&
+        !$event.shiftKey &&
+        !$event.isComposing &&
+        this.draggedIsNew &&
+        this.dragging
+      ) {
+        this.canvas()?.stopDrag();
+        $event.preventDefault();
       } else if (!$event.metaKey && !$event.ctrlKey && $event.key === KEYBOARD.KEYS.ESCAPE) {
         if (this.dragging) {
           // If an element is being dragged, undo by reloading the current history entry

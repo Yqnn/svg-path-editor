@@ -7,6 +7,7 @@
 export const KEYBOARD = {
   KEYS: {
     UNDO: 'z',
+    ENTER: 'Enter',
     ESCAPE: 'Escape',
     DELETE: 'Delete',
     BACKSPACE: 'Backspace',

@@ -43,6 +43,7 @@ Edit or create SVG paths in browser: https://yqnn.github.io/svg-path-editor/
 ##### Shortcuts:
 
 - Press **m**, **l**, **v**, **h**, **c**, **s**, **q**, **t**, **a** or **z** to insert a command after the selected one
+- Press **Enter** to finish inserting a command at its current coordinates without clicking
 - Press **shift** + **m**, **l**, **v**, **h**, **c**, **s**, **q**, **t**, **a** or **z** to convert selected command to a new type
 - Press **echap** to delete the command being created, or the undo the current dragging operation
 - Press **delete** or **backspace** to delete the selected command
