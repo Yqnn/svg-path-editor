@@ -22,6 +22,7 @@ Edit or create SVG paths in browser: https://yqnn.github.io/svg-path-editor/
 - Click on **...** then **Start Path From Here** to reorder the path so that the selected command becomes first
 - Click on **...** then **Start Subpath From Here** to reorder the path so that the selected command becomes first in its subpath
 - Click on **...** then **Reverse Subpath** to reverse the command order in the subpath of the selected command
+- Click on **...** then **Delete Subpath** to remove the selected command's entire subpath when the path has more than one
 
 ##### ViewBox:
 

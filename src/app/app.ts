@@ -19,6 +19,7 @@ import { browserComputePathBoundingBox } from './svg-bbox';
 import { reversePath } from '../lib/reverse-path';
 import { optimizePath } from '../lib/optimize-path';
 import { changePathOrigin } from '../lib/change-path-origin';
+import { deleteSubPath } from '../lib/delete-sub-path';
 import { KEYBOARD } from './constants/keyboard.const';
 import { NgClass, NgStyle } from '@angular/common';
 import { MatButton, MatMiniFabButton, MatIconButton } from '@angular/material/button';
@@ -470,6 +471,12 @@ export class App {
   reverseSubPath(item: SvgItem) {
     const idx = this.parsedPath.path.indexOf(item);
     reversePath(this.parsedPath, idx);
+    this.afterModelChange();
+    this.focusedItem = null;
+  }
+
+  deleteSubPath(item: SvgItem) {
+    deleteSubPath(this.parsedPath, this.parsedPath.path.indexOf(item));
     this.afterModelChange();
     this.focusedItem = null;
   }

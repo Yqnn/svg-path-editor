@@ -670,6 +670,9 @@
       <mat-icon>swap_vert</mat-icon>
       Reverse Subpath
     </button>
+    <button mat-menu-item (click)="deleteSubPath(item)" [disabled]="!hasSubPaths()">
+      <mat-icon>delete</mat-icon> Delete Subpath
+    </button>
     <button mat-menu-item (click)="delete(item)" [disabled]="!canDelete(item)">
       <mat-icon>delete</mat-icon> Delete
     </button>
