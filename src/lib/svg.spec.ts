@@ -1,4 +1,4 @@
-import { SvgPath } from './svg';
+import { Point, SvgPath } from './svg';
 
 const swordPath =
   `M 4 8 L 10 1 L 13 0 L 12 3 L 5 9 C 6 10 6 11 7 10 C 7 11 8 12 7 12 A 1.42 1.42 0 0 1 6 13 ` +
@@ -50,5 +50,44 @@ describe('SvgPath', () => {
     expect(new SvgPath('m 1 2 h 4 v 8 z').rotate(3, 4, 180).asString()).toEqual(
       'm 5 6 h -4 v -8 z',
     );
+  });
+
+  it('should expose the midpoint of a large arc as a control point', () => {
+    const controls = new SvgPath('M 0 0 A 5 5 0 1 1 10 0').controlLocations();
+    expect(controls).toHaveLength(1);
+    expect(controls[0].x).toBeCloseTo(5);
+    expect(controls[0].y).toBeCloseTo(-5);
+    expect(controls[0].movable).toBe(true);
+
+    const flipped = new SvgPath('M 0 0 A 5 5 0 1 0 10 0').controlLocations();
+    expect(flipped[0].x).toBeCloseTo(5);
+    expect(flipped[0].y).toBeCloseTo(5);
+
+    const ellipse = new SvgPath('M 0 0 A 10 5 0 1 1 20 0').controlLocations();
+    expect(ellipse[0].x).toBeCloseTo(10);
+    expect(ellipse[0].y).toBeCloseTo(-5);
+
+    const relative = new SvgPath('M 1 1 a 5 5 0 1 1 10 0').controlLocations();
+    expect(relative[0].x).toBeCloseTo(6);
+    expect(relative[0].y).toBeCloseTo(-4);
+  });
+
+  it('should not expose a midpoint control point for a small arc', () => {
+    expect(new SvgPath('M 0 0 A 5 5 0 0 1 10 0').controlLocations()).toHaveLength(0);
+  });
+
+  it('should scale the radii when the large arc midpoint is dragged', () => {
+    const svg = new SvgPath('M 0 0 A 6 6 0 1 1 10 0');
+    const control = svg.controlLocations()[0];
+    expect(control.y).toBeCloseTo(-(6 + Math.sqrt(11)));
+
+    svg.setLocation(control, new Point(5, -12));
+
+    // Radius r with r + sqrt(r^2 - 25) = 12 is 169 / 24.
+    expect(svg.path[1].values[0]).toBeCloseTo(169 / 24);
+    expect(svg.path[1].values[1]).toBeCloseTo(169 / 24);
+    const moved = svg.controlLocations()[0];
+    expect(moved.x).toBeCloseTo(5);
+    expect(moved.y).toBeCloseTo(-12);
   });
 });

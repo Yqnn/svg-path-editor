@@ -551,6 +551,122 @@ class EllipticalArcTo extends SvgItem {
     }
   }
 
+  // Point halfway along the arc, from the endpoint-to-center conversion in
+  // the SVG spec (F.6.5). Radii are parameters so dragging can probe scaled
+  // radii without mutating the command.
+  private arcMidpoint(rx: number, ry: number): Point | null {
+    const start = this.previousPoint;
+    const end = this.targetLocation();
+    rx = Math.abs(rx);
+    ry = Math.abs(ry);
+    if (rx === 0 || ry === 0 || (start.x === end.x && start.y === end.y)) {
+      return null;
+    }
+    const phi = (this.values[2] * Math.PI) / 180;
+    const cos = Math.cos(phi);
+    const sin = Math.sin(phi);
+    const dx = (start.x - end.x) / 2;
+    const dy = (start.y - end.y) / 2;
+    const x1 = cos * dx + sin * dy;
+    const y1 = -sin * dx + cos * dy;
+    const lambda = (x1 * x1) / (rx * rx) + (y1 * y1) / (ry * ry);
+    if (lambda > 1) {
+      rx *= Math.sqrt(lambda);
+      ry *= Math.sqrt(lambda);
+    }
+    const numerator = rx * rx * ry * ry - rx * rx * y1 * y1 - ry * ry * x1 * x1;
+    const denominator = rx * rx * y1 * y1 + ry * ry * x1 * x1;
+    const sign = this.values[3] !== this.values[4] ? 1 : -1;
+    const coef = sign * Math.sqrt(Math.max(0, numerator / denominator));
+    const cx1 = (coef * rx * y1) / ry;
+    const cy1 = (-coef * ry * x1) / rx;
+    const cx = cos * cx1 - sin * cy1 + (start.x + end.x) / 2;
+    const cy = sin * cx1 + cos * cy1 + (start.y + end.y) / 2;
+    const angle = (ux: number, uy: number, vx: number, vy: number) => {
+      const dot = ux * vx + uy * vy;
+      const len = Math.sqrt((ux * ux + uy * uy) * (vx * vx + vy * vy));
+      const a = Math.acos(Math.min(1, Math.max(-1, dot / len)));
+      return ux * vy - uy * vx < 0 ? -a : a;
+    };
+    const theta = angle(1, 0, (x1 - cx1) / rx, (y1 - cy1) / ry);
+    let delta = angle((x1 - cx1) / rx, (y1 - cy1) / ry, (-x1 - cx1) / rx, (-y1 - cy1) / ry);
+    if (this.values[4] === 0 && delta > 0) {
+      delta -= 2 * Math.PI;
+    } else if (this.values[4] !== 0 && delta < 0) {
+      delta += 2 * Math.PI;
+    }
+    const mid = theta + delta / 2;
+    return new Point(
+      cx + rx * Math.cos(mid) * cos - ry * Math.sin(mid) * sin,
+      cy + rx * Math.cos(mid) * sin + ry * Math.sin(mid) * cos,
+    );
+  }
+
+  protected override refreshAbsoluteControlPoints(origin: Point, previous: SvgItem | null) {
+    this.absoluteControlPoints = [];
+    // A large arc wraps most of the ellipse, so its midpoint is the handle
+    // that makes the radii manageable on canvas.
+    if (this.values[3] === 0) {
+      return;
+    }
+    const midpoint = this.arcMidpoint(this.values[0], this.values[1]);
+    if (midpoint) {
+      this.absoluteControlPoints = [
+        new SvgControlPoint(midpoint, [this.previousPoint, this.targetLocation()]),
+      ];
+    }
+  }
+
+  public override setControlLocation(idx: number, pts: Point) {
+    // Dragging the midpoint scales both radii together: find the scale whose
+    // midpoint sits as far from the chord as the dragged point. The signed
+    // distance is monotonic in the scale, so bisection on log(scale) works
+    // for both sweep directions.
+    const start = this.previousPoint;
+    const end = this.targetLocation();
+    const chordX = end.x - start.x;
+    const chordY = end.y - start.y;
+    const chordLength = Math.hypot(chordX, chordY);
+    if (chordLength === 0) {
+      return;
+    }
+    const signedDistance = (p: Point) =>
+      (chordX * (p.y - start.y) - chordY * (p.x - start.x)) / chordLength;
+    const target = signedDistance(pts);
+    const distanceAt = (logScale: number) => {
+      const scale = Math.exp(logScale);
+      const midpoint = this.arcMidpoint(this.values[0] * scale, this.values[1] * scale);
+      return midpoint ? signedDistance(midpoint) : 0;
+    };
+    let lo = -12;
+    let hi = 12;
+    const loDistance = distanceAt(lo);
+    const hiDistance = distanceAt(hi);
+    const increasing = hiDistance > loDistance;
+    if ((increasing && target <= loDistance) || (!increasing && target >= loDistance)) {
+      this.values[0] *= Math.exp(lo);
+      this.values[1] *= Math.exp(lo);
+      return;
+    }
+    if ((increasing && target >= hiDistance) || (!increasing && target <= hiDistance)) {
+      this.values[0] *= Math.exp(hi);
+      this.values[1] *= Math.exp(hi);
+      return;
+    }
+    for (let i = 0; i < 80; i++) {
+      const mid = (lo + hi) / 2;
+      const distance = distanceAt(mid);
+      if (increasing === distance < target) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    const scale = Math.exp((lo + hi) / 2);
+    this.values[0] *= scale;
+    this.values[1] *= scale;
+  }
+
   public override asString(decimals = 4, minify = false, trailingItems: SvgItem[] = []): string {
     if (!minify) {
       return super.asString(decimals, minify, trailingItems);
